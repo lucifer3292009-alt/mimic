@@ -25,8 +25,11 @@ jobs:
         echo "ANDROID_SDK_ROOT=/usr/lib/android-sdk" >> $GITHUB_ENV
         yes | sudo /usr/lib/android-sdk/tools/bin/sdkmanager --licenses || true
 
-    - name: Build Debug APK
-      run: make
+    - name: Find and Build Android Project
+      run: |
+        # Yeh command dhoondhegi ki gradlew file kahan hai aur wahan se build karegi
+        find . -name gradlew -type f -execdir chmod +x {} \;
+        find . -name gradlew -type f -execdir ./gradlew assembleDebug \;
       
     - name: Upload APK
       uses: actions/upload-artifact@v4
