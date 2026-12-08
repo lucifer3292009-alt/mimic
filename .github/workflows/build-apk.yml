@@ -25,22 +25,25 @@ jobs:
         echo "ANDROID_SDK_ROOT=/usr/lib/android-sdk" >> $GITHUB_ENV
         yes | sudo /usr/lib/android-sdk/tools/bin/sdkmanager --licenses || true
 
-    - name: Build with Make (Official Method)
+    # STEP 1: Makefile ke liye zaroori tools install karein
+    - name: Install mise (Build tools)
       run: |
-        # Make command ko chalayein
+        curl https://mise.run | sh
+        echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+    # STEP 2: Ab make command chalayein (tools ready hain)
+    - name: Build APK using Make
+      run: |
         make
 
+    # STEP 3: APK dhoondein aur upload karein
     - name: Find and Upload APK
       run: |
-        echo "Searching for APK files..."
-        # Poori directory mein .apk file dhoondein
-        find . -name "*.apk" -type f
-        
-        # Agar APK mil jati hai, toh use sahi jagah copy karein
         mkdir -p /tmp/apk-output
         find . -name "*.apk" -type f -exec cp {} /tmp/apk-output/ \;
-        
-    - name: Upload APK Artifact
+        ls -la /tmp/apk-output/ || true
+
+    - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
         name: mimic-apk
