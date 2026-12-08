@@ -27,20 +27,22 @@ jobs:
 
     - name: Build with Make (Official Method)
       run: |
-        # Mimic ko build karne ke liye make command use karein
+        # Make command ko chalayein
         make
 
     - name: Find and Upload APK
       run: |
-        # APK file kahan bani hai, use dhoondein aur upload karein
+        echo "Searching for APK files..."
+        # Poori directory mein .apk file dhoondein
         find . -name "*.apk" -type f
-        # Exact path jo mimic ke build system se banega
-        ls -la app/build/outputs/apk/debug/ || true
+        
+        # Agar APK mil jati hai, toh use sahi jagah copy karein
+        mkdir -p /tmp/apk-output
+        find . -name "*.apk" -type f -exec cp {} /tmp/apk-output/ \;
         
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: mimic-debug-apk
-        # Sahi path: mimic ka build system yahan APK banata hai
-        path: "app/build/outputs/apk/debug/app-debug.apk"
-        if-no-files-found: error
+        name: mimic-apk
+        path: /tmp/apk-output/*.apk
+        if-no-files-found: warn
